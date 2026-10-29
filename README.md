@@ -57,36 +57,3 @@ Each run produces two final tables:
 The analysis never reads the saved demo tables.
 The two final tables are ordinary CSV files and do not need decompression.
 
-## Result definition
-
-The cell tag table has exactly four columns:
-
-| Column | Meaning |
-|---|---|
-| `cell_index` | Original cell identifier from the input observation index/counts column names. Rows retain input order. |
-| `cell_type` | Cluster-level broad lineage assigned by UCell. Cells removed before clustering are `QC_filtered`. |
-| `axis` | `F` = fasting-compatible, `R` = refeeding-compatible, `U` = unexplained. |
-| `bin` | `Z01`–`Z10`, the spatial bin on the assigned F/R reference. U cells use the bin on their nearer reference. |
-
-Non-hepatocytes have `NA` for `axis` and `bin`. A cluster labelled Hepatocyte
-must also pass the configured hepatocyte cell-win threshold to enter mapping;
-cells in a cluster failing that threshold retain their broad lineage label
-and have `NA` for `axis` and `bin`. This preserves the original lineage
-composition and hepatocyte-selection rules. With an optional `--samples`
-subset, cells in samples not processed are labelled `Not_processed`.
-Exclude `QC_filtered`/`Not_processed` when calculating post-QC lineage
-proportions; calculate F/R/U proportions among cells with a nonmissing `axis`.
-U denotes rejection by both references; its bin describes spatial projection,
-not acceptance onto a separate U reference.
-
-In the gene/GO table, rows represent one gene or GO term in a target-versus-control contrast. The
-table contains the HESMAP `Axis_DiD` effect, raw P value, FDR and significance
-flag. Only HESMAP raw P < 0.05 determines inclusion. FDR and effect sizes are
-reported without additional inclusion gates. GSEA uses the complete observable
-gene ranking rather than a significant-gene subset.
-
-E-MTAB uses Cocktail versus Vehicle and FFA_Cocktail versus FFA_Vehicle. GSE uses
-APAP and NAE versus Healthy. The TCDD example reports 10 and 30 micrograms/kg
-versus dose 0, using all nine doses to establish the observable-gene universe.
-All examples retain the original cell-level statistical unit, molecular
-filters, numerical precision and per-contrast GSEA seeds in their parameters.
