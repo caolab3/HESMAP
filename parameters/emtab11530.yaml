@@ -1,0 +1,100 @@
+dataset: emtab11530
+species: human
+input:
+  path: data/filtered_joint_scran_normalized_removed_clusters_scRNAseq_10X_precision_toxicology_Harmony_nov21.h5ad
+  format: h5ad
+  counts_layer: layers/counts
+  mitochondrial_pattern: ^MT-
+  project_prefix: EMTAB11530_
+  metadata:
+    sample: sample_id
+    treatment: Treatment
+    donor: donor
+  treatment_order:
+  - Vehicle
+  - Cocktail
+  - FFA_Vehicle
+  - FFA_Cocktail
+  donor_order:
+  - rep1_old
+  - rep1_young
+  - rep2_old
+  - rep2_young
+references:
+  model: parameters/P5_human_dual_axis_explanation_space.rds
+  lineages: parameters/lineage_human.csv
+qc:
+  min_features: 200
+  min_counts: 300
+  upper_quantile: 0.995
+  max_percent_mt: 5
+  min_cells_after_qc: 30
+clustering:
+  variable_features: 3000
+  pcs_computed: 50
+  pcs_used: 30
+  k_neighbors: 20
+  neighbor_policy: sqrt_capped
+  resolution_grid:
+  - 0.4
+  - 0.6
+  - 0.8
+  - 1.0
+  target_resolution: 0.6
+  min_clusters: 2
+  max_clusters: 40
+  max_largest_cluster_fraction: 0.9
+selection:
+  hepatocyte_min_cell_win_fraction: 0.5
+projection:
+  min_feature_genes_present: 3
+  min_feature_fraction_present: 0.7
+  acceptance_percentile: 0.95
+  distance_component_cap: 4
+compute:
+  seed: 20260916
+  sct_method: glmGamPoi
+  ucell_chunk_size: 500
+  ucell_ncores: 1
+  rng_kind:
+  - Mersenne-Twister
+  - Inversion
+  - Rejection
+  blas: accelerate
+  lineage_before_clustering: true
+output:
+  path: runs/emtab11530
+differential:
+  seed: 20261002
+  min_features: 1000
+  min_gene_total_counts: 10.0
+  min_gene_detection_fraction: 0.01
+  normalization_target: 1000000.0
+  log2fc_pseudocount: 1.0e-06
+  log2fc_pseudocount_sensitivity:
+  - 0.0001
+  - 1.0e-05
+  - 1.0e-06
+  - 1.0e-07
+  raw_p_threshold: 0.05
+  gsea_min_size: 5
+  gsea_max_size: 500
+  gsea_permutations: 500
+  gsea_threads: 4
+  target_conditions:
+  - Cocktail
+  - FFA_Cocktail
+  control_by_target:
+    Cocktail: Vehicle
+    FFA_Cocktail: FFA_Vehicle
+  condition_order:
+  - Vehicle
+  - Cocktail
+  - FFA_Vehicle
+  - FFA_Cocktail
+  gsea_seed_offsets:
+    Cocktail: 500007
+    FFA_Cocktail: 500016
+  cpm_precision: float64
+  go_obo_path: parameters/go-basic.obo.gz
+  gaf_path: parameters/goa_human.gaf.gz

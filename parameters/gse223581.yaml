@@ -1,0 +1,121 @@
+dataset: gse223581
+species: human
+input:
+  path: data/all_lineages.rds
+  format: seurat_rds
+  counts_layer: RNA/counts
+  mitochondrial_pattern: ^MT-
+  project_prefix: GSE223581_
+  metadata:
+    sample: sample
+    treatment: condition
+  sample_order:
+  - HEA1
+  - HEA2
+  - HEA3
+  - HEA4
+  - HEA5
+  - HEA6
+  - HEA7
+  - HEA8
+  - HEA9
+  - APAP1
+  - APAP2
+  - APAP3
+  - APAP4
+  - APAP5
+  - APAP6
+  - APAP7
+  - APAP8
+  - APAP9_S1
+  - APAP9_S2
+  - APAP10
+  - NAE1
+  - NAE2
+  - NAE3
+  - NAE4
+  - NAE5
+  - NAE6
+  - NAE7
+  - NAE8
+  - NAE9
+  - NAE10
+  - NAE11
+  - NAE12
+references:
+  model: parameters/P5_human_dual_axis_explanation_space.rds
+  lineages: parameters/lineage_human.csv
+qc:
+  min_features: 200
+  min_counts: 300
+  upper_quantile: 0.995
+  max_percent_mt: 5
+  min_cells_after_qc: 30
+clustering:
+  variable_features: 3000
+  pcs_computed: 50
+  pcs_used: 30
+  k_neighbors: 20
+  neighbor_policy: sqrt_capped
+  resolution_grid:
+  - 0.4
+  - 0.6
+  - 0.8
+  - 1.0
+  target_resolution: 0.6
+  min_clusters: 5
+  max_clusters: 40
+  max_largest_cluster_fraction: 0.8
+selection:
+  hepatocyte_min_cell_win_fraction: 0.5
+projection:
+  min_feature_genes_present: 3
+  min_feature_fraction_present: 0.7
+  acceptance_percentile: 0.95
+  distance_component_cap: 4
+compute:
+  seed: 20260917
+  sct_method: glmGamPoi
+  ucell_chunk_size: 500
+  ucell_ncores: 1
+  rng_kind:
+  - Mersenne-Twister
+  - Inversion
+  - Rejection
+  blas: reference
+  lineage_before_clustering: false
+output:
+  path: runs/gse223581
+differential:
+  seed: 20260929
+  min_features: 1000
+  min_gene_total_counts: 10.0
+  min_gene_detection_fraction: 0.01
+  normalization_target: 1000000.0
+  log2fc_pseudocount: 1.0e-06
+  log2fc_pseudocount_sensitivity:
+  - 0.0001
+  - 1.0e-05
+  - 1.0e-06
+  - 1.0e-07
+  raw_p_threshold: 0.05
+  gsea_min_size: 5
+  gsea_max_size: 500
+  gsea_permutations: 500
+  gsea_threads: 4
+  target_conditions:
+  - APAP
+  - NAE
+  control_by_target:
+    APAP: Healthy
+    NAE: Healthy
+  condition_order:
+  - Healthy
+  - APAP
+  - NAE
+  gsea_seed_offsets:
+    APAP: 500007
+    NAE: 500016
+  cpm_precision: float64
+  go_obo_path: parameters/go-basic.obo.gz
+  gaf_path: parameters/goa_human.gaf.gz
